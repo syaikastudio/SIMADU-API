@@ -1,0 +1,57 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "SIMADU API", "version": "1.0.0", "description": "Layanan Informasi dan Pengaduan Mahasiswa" },
+  "servers": [{ "url": "http://localhost:3000" }],
+  "security": [{ "bearerAuth": [] }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" },
+      "apiKey": { "type": "apiKey", "in": "header", "name": "x-api-key" }
+    },
+    "schemas": {
+      "Pengaduan": { "type": "object", "properties": {
+        "id": { "type": "integer", "example": 1 }, "mahasiswaId": { "type": "string", "example": "2024001" },
+        "judul": { "type": "string" }, "kategori": { "type": "string", "enum": ["Fasilitas", "Akademik", "TI"] },
+        "deskripsi": { "type": "string" }, "status": { "type": "string", "enum": ["diajukan", "diproses", "selesai"] },
+        "createdAt": { "type": "string", "format": "date-time" } } },
+      "PengaduanInput": { "type": "object", "required": ["judul", "kategori", "deskripsi"], "additionalProperties": false, "properties": {
+        "judul": { "type": "string", "example": "AC rusak" }, "kategori": { "type": "string", "enum": ["Fasilitas", "Akademik", "TI"] },
+        "deskripsi": { "type": "string", "example": "AC ruang A.201 tidak dingin" } } },
+      "Error": { "type": "object", "properties": { "status": { "type": "string", "example": "error" }, "message": { "type": "string" },
+        "errors": { "type": "array", "items": { "type": "object", "properties": { "field": { "type": "string" }, "message": { "type": "string" } } } } } }
+    },
+    "responses": {
+      "400": { "description": "Input tidak valid", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "401": { "description": "Tidak terautentikasi", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "403": { "description": "Tidak berhak", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "404": { "description": "Tidak ditemukan", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  },
+  "paths": {
+    "/api/auth/login": { "post": { "tags": ["Auth"], "summary": "Login", "security": [],
+      "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["username", "password"],
+        "properties": { "username": { "type": "string", "example": "mhs1" }, "password": { "type": "string", "example": "Mhs1@2026" } } } } } },
+      "responses": { "200": { "description": "Login berhasil, token diterima" }, "400": { "$ref": "#/components/responses/400" }, "401": { "$ref": "#/components/responses/401" } } } },
+    "/api/pengaduan": {
+      "get": { "tags": ["Pengaduan"], "summary": "Daftar pengaduan (mahasiswa: miliknya; admin: semua)",
+        "responses": { "200": { "description": "OK" }, "401": { "$ref": "#/components/responses/401" } } },
+      "post": { "tags": ["Pengaduan"], "summary": "Buat pengaduan (mahasiswa)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PengaduanInput" } } } },
+        "responses": { "201": { "description": "Dibuat" }, "400": { "$ref": "#/components/responses/400" }, "401": { "$ref": "#/components/responses/401" }, "403": { "$ref": "#/components/responses/403" } } } },
+    "/api/pengaduan/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": { "tags": ["Pengaduan"], "summary": "Detail pengaduan",
+        "responses": { "200": { "description": "OK" }, "401": { "$ref": "#/components/responses/401" }, "403": { "$ref": "#/components/responses/403" }, "404": { "$ref": "#/components/responses/404" } } },
+      "put": { "tags": ["Pengaduan"], "summary": "Ubah judul, kategori, deskripsi (pemilik, status diajukan)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PengaduanInput" } } } },
+        "responses": { "200": { "description": "Diubah" }, "400": { "$ref": "#/components/responses/400" }, "401": { "$ref": "#/components/responses/401" }, "403": { "$ref": "#/components/responses/403" }, "404": { "$ref": "#/components/responses/404" } } },
+      "delete": { "tags": ["Pengaduan"], "summary": "Hapus pengaduan (pemilik, status diajukan)",
+        "responses": { "200": { "description": "Dihapus" }, "401": { "$ref": "#/components/responses/401" }, "403": { "$ref": "#/components/responses/403" }, "404": { "$ref": "#/components/responses/404" } } } },
+    "/api/pengaduan/{id}/status": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "patch": { "tags": ["Pengaduan"], "summary": "Perbarui status (admin)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["status"],
+          "properties": { "status": { "type": "string", "enum": ["diajukan", "diproses", "selesai"] } } } } } },
+        "responses": { "200": { "description": "Diperbarui" }, "400": { "$ref": "#/components/responses/400" }, "401": { "$ref": "#/components/responses/401" }, "403": { "$ref": "#/components/responses/403" }, "404": { "$ref": "#/components/responses/404" } } } }
+  }
+}
