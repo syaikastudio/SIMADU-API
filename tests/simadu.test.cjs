@@ -20,14 +20,14 @@ const valid = { judul: 'Proyektor rusak', kategori: 'Fasilitas', deskripsi: 'Pro
 before(async () => {
   await new Promise((r) => { server = app.listen(0, r); });
   base = `http://127.0.0.1:${server.address().port}`;
-  mhs1 = (await login('mhs1', 'Mhs1@2026')).json.data.token;
-  mhs2 = (await login('mhs2', 'Mhs2@2026')).json.data.token;
-  admin = (await login('admin', 'Admin@2026')).json.data.token;
+  mhs1 = (await login('mhs1', 'Mhs1@2024')).json.data.token;
+  mhs2 = (await login('mhs2', 'Mhs2@2024')).json.data.token;
+  admin = (await login('admin', 'Admin@2024')).json.data.token;
 });
 after(() => server.close());
 
 test('1 login benar -> 200 + token', async () => {
-  const r = await login('mhs1', 'Mhs1@2026');
+  const r = await login('mhs1', 'Mhs1@2024');
   assert.strictEqual(r.status, 200); assert.ok(r.json.data.token);
 });
 test('2 password salah -> 401', async () => assert.strictEqual((await login('mhs1', 'salah')).status, 401));
